@@ -1,0 +1,11 @@
+Hi {{ first_name }},
+
+Your PaySplit identity verification status is now: {{ status }}.
+{% if next_step %}
+Next step: {{ next_step }}
+{% endif %}
+{% if reason %}
+Details: {{ reason }}
+{% endif %}
+
+— PaySplit

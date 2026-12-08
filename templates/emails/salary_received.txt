@@ -1,0 +1,10 @@
+Hi {{ first_name }},
+
+We confirmed an incoming salary payment to your PaySplit salary account.
+
+Amount: {{ amount_formatted }}
+Reference: {{ reference }}
+
+Your active split rules will now be evaluated in priority order.
+
+— PaySplit

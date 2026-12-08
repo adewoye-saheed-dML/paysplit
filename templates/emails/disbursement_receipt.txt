@@ -1,0 +1,11 @@
+Hi {{ first_name }},
+
+Disbursement Receipt
+--------------------
+Reference: {{ reference }}
+Destination: {{ destination }}
+Amount: {{ amount_formatted }}
+Status: Completed
+Date: {{ date }}
+
+— PaySplit

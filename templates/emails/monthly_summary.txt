@@ -1,0 +1,11 @@
+Hi {{ first_name }},
+
+Here is your PaySplit monthly summary for {{ pay_cycle }}:
+
+Split executions: {{ executions_count }}
+Total salary split: {{ salary_formatted }}
+Allocated to Wallets: {{ wallets_formatted }}
+Transferred to Beneficiaries: {{ beneficiaries_formatted }}
+Remaining in Salary Account: {{ remaining_formatted }}
+
+— PaySplit

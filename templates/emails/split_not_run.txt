@@ -1,0 +1,7 @@
+Hi {{ first_name }},
+
+Your salary payment ({{ reference }}) was received, but an automatic split did not run: {{ reason }}.
+
+Your funds remain safely in your salary account and can be split using Run Now once you are ready.
+
+— PaySplit

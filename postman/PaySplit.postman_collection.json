@@ -1,0 +1,340 @@
+{
+  "info": {
+    "name": "PaySplit Backend API",
+    "description": "End-to-end Postman collection for the PaySplit Django + Paystack backend API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "wallet_id", "value": "" },
+    { "key": "beneficiary_id", "value": "" },
+    { "key": "rule_id", "value": "" },
+    { "key": "user_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Liveness", "request": { "method": "GET", "url": "{{base_url}}/health/live" } },
+        { "name": "Readiness (DB + Ledger)", "request": { "method": "GET", "url": "{{base_url}}/health/ready" } }
+      ]
+    },
+    {
+      "name": "Auth & Profile",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Chidi\",\n  \"last_name\": \"Eze\",\n  \"email\": \"chidi@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"confirm_password\": \"StrongPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/verify-email",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<TOKEN_FROM_EMAIL>\"\n}" }
+          }
+        },
+        {
+          "name": "Login (saves access_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.access) pm.collectionVariables.set('access_token', j.access);",
+                  "if (j.user && j.user.id) pm.collectionVariables.set('user_id', j.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"chidi@example.com\",\n  \"password\": \"StrongPassword123!\"\n}" }
+          }
+        },
+        {
+          "name": "Set Country & Phone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/me/profile",
+            "body": { "mode": "raw", "raw": "{\n  \"country\": \"NG\",\n  \"phone\": \"08012345678\"\n}" }
+          }
+        },
+        {
+          "name": "Set Expected Salary Day",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/me/salary-date",
+            "body": { "mode": "raw", "raw": "{\n  \"expected_salary_day\": 25\n}" }
+          }
+        },
+        {
+          "name": "Onboarding Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/me/onboarding"
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC & Salary Account",
+      "item": [
+        {
+          "name": "Get KYC Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/kyc"
+          }
+        },
+        {
+          "name": "Submit Identity (BVN/NIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/kyc/identity",
+            "body": { "mode": "raw", "raw": "{\n  \"id_type\": \"BVN\",\n  \"id_number\": \"22222222222\"\n}" }
+          }
+        },
+        {
+          "name": "Submit Liveness Selfie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/kyc/liveness",
+            "body": { "mode": "raw", "raw": "{\n  \"selfie_image\": \"<BASE64_SELFIE>\"\n}" }
+          }
+        },
+        {
+          "name": "Get Dedicated Salary Account",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/salary-account"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets, Beneficiaries & Split Rules",
+      "item": [
+        {
+          "name": "Create Wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('wallet_id', j.id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/wallets",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Savings\",\n  \"category\": \"savings\",\n  \"target_amount_minor\": 50000000\n}" }
+          }
+        },
+        {
+          "name": "List Banks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/banks"
+          }
+        },
+        {
+          "name": "Create Beneficiary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('beneficiary_id', j.id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/beneficiaries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mother\",\n  \"category\": \"family\",\n  \"bank_code\": \"058\",\n  \"account_number\": \"0123456789\",\n  \"narration\": \"Monthly upkeep\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Split Rule (Wallet)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('rule_id', j.id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/split-rules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Save 200k\",\n  \"destination_type\": \"wallet\",\n  \"destination_id\": \"{{wallet_id}}\",\n  \"method\": \"fixed\",\n  \"fixed_amount_minor\": 20000000,\n  \"priority\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Activate Split Rule",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/split-rules/{{rule_id}}/activate"
+          }
+        },
+        {
+          "name": "Manual Run Now",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Idempotency-Key", "value": "run-{{$guid}}" }
+            ],
+            "url": "{{base_url}}/api/v1/splits/run-now"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard, History & Statements",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/dashboard"
+          }
+        },
+        {
+          "name": "Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/transactions"
+          }
+        },
+        {
+          "name": "Download CSV Statement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/statements?format=csv"
+          }
+        },
+        {
+          "name": "Download PDF Statement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/statements?format=pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Portal",
+      "item": [
+        {
+          "name": "Admin Login (saves admin_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["const j = pm.response.json(); if (j.access) pm.collectionVariables.set('admin_token', j.access);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@paysplit.local\",\n  \"password\": \"ChangeMe123!\"\n}" }
+          }
+        },
+        {
+          "name": "Admin Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/v1/admin/stats"
+          }
+        },
+        {
+          "name": "Admin List Eligible Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/v1/admin/users?payin_eligible=true"
+          }
+        },
+        {
+          "name": "Admin Initiate Salary Pay-in",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "adm-{{$guid}}" }
+            ],
+            "url": "{{base_url}}/api/v1/admin/payin-runs",
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"amount_minor\": 60000000\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

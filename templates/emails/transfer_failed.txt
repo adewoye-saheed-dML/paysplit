@@ -1,0 +1,13 @@
+Hi {{ first_name }},
+
+A beneficiary transfer could not be completed.
+
+Reference: {{ reference }}
+Beneficiary: {{ destination }}
+Amount: {{ amount_formatted }}
+Status: {{ status }}
+Reason: {{ reason }}
+
+If this transfer failed permanently, the reserved funds have been returned to your salary collection account.
+
+— PaySplit

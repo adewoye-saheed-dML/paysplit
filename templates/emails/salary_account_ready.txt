@@ -1,0 +1,11 @@
+Hi {{ first_name }},
+
+Your dedicated PaySplit salary collection account is ready!
+
+Bank: {{ bank_name }}
+Account Name: {{ account_name }}
+Account Number: {{ account_number }}
+
+Share these details with your employer or payroll department to receive your salary automatically.
+
+— PaySplit

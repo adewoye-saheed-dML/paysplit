@@ -1,0 +1,10 @@
+Hi {{ first_name }},
+
+Your email is verified — welcome to PaySplit.
+
+Next steps:
+1. Add your country and phone number.
+2. Complete identity verification (BVN or NIN + liveness).
+3. Get your dedicated salary account and set up your split rules.
+
+— PaySplit

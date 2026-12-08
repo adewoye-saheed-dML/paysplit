@@ -1,0 +1,11 @@
+Hi {{ first_name }},
+
+There was a new sign-in to your PaySplit account.
+
+Time: {{ when }}
+IP address: {{ ip }}
+Device: {{ user_agent }}
+
+If this was you, no action is needed. If not, reset your password immediately.
+
+— PaySplit

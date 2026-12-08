@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+staticfiles/
+.pytest_cache/
+.coverage
+*.sqlite3
+.pgdata/
+*.log
+# assessment source documents & local build notes
+*.pdf
+workfiles/
+PAYSPLIT_DJANGO_BUILD_GUIDE.md

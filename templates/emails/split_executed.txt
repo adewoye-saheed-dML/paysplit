@@ -1,0 +1,15 @@
+Hi {{ first_name }},
+
+Your salary split ({{ reference }}) has completed with status: {{ status }}.
+
+Salary processed: {{ base_formatted }}
+Allocated to Wallets: {{ wallets_formatted }}
+Transferred to Beneficiaries: {{ beneficiaries_formatted }}
+Remaining in Salary Account: {{ remaining_formatted }}
+{% if skipped_count %}
+Skipped rules (insufficient funds): {{ skipped_count }}
+{% endif %}
+
+Open PaySplit to view the full breakdown and receipts.
+
+— PaySplit

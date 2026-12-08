@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.3
+pytest-django>=4.9
+factory-boy>=3.3
+responses>=0.25
+freezegun>=1.5

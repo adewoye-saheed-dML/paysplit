@@ -1,0 +1,7 @@
+Hi {{ first_name }},
+
+Reminder: your expected monthly salary date is tomorrow ({{ expected_date }}).
+
+Note that automatic splitting only begins after your salary payment is confirmed and available in your salary account.
+
+— PaySplit
