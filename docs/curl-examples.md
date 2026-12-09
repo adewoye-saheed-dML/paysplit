@@ -20,8 +20,8 @@ curl -s -X POST "$BASE/api/v1/auth/register" \
     "first_name": "Chidi",
     "last_name": "Eze",
     "email": "chidi@example.com",
-    "password": "StrongPassword123!",
-    "confirm_password": "StrongPassword123!"
+    "password": "<YOUR_PASSWORD>",
+    "confirm_password": "<YOUR_PASSWORD>"
   }'
 
 # Verify email (grab token from verification email)
@@ -32,7 +32,7 @@ curl -s -X POST "$BASE/api/v1/auth/verify-email" \
 # Sign in and store access token
 export TOKEN=$(curl -s -X POST "$BASE/api/v1/auth/login" \
   -H "Content-Type: application/json" \
-  -d '{"email": "chidi@example.com", "password": "StrongPassword123!"}' \
+  -d '{"email": "chidi@example.com", "password": "<YOUR_PASSWORD>"}' \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['access'])")
 ```
 
@@ -147,7 +147,7 @@ curl -s -o statement.pdf "$BASE/api/v1/statements?format=pdf" -H "Authorization:
 ```bash
 export ADMIN_TOKEN=$(curl -s -X POST "$BASE/api/v1/admin/auth/login" \
   -H "Content-Type: application/json" \
-  -d '{"email": "admin@paysplit.local", "password": "ChangeMe123!"}' \
+  -d '{"email": "admin@paysplit.local", "password": "<ADMIN_PASSWORD>"}' \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['access'])")
 
 curl -s "$BASE/api/v1/admin/stats" -H "Authorization: Bearer $ADMIN_TOKEN"

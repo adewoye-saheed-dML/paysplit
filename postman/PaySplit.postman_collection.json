@@ -11,7 +11,9 @@
     { "key": "wallet_id", "value": "" },
     { "key": "beneficiary_id", "value": "" },
     { "key": "rule_id", "value": "" },
-    { "key": "user_id", "value": "" }
+    { "key": "user_id", "value": "" },
+    { "key": "user_password", "value": "" },
+    { "key": "admin_password", "value": "" }
   ],
   "item": [
     {
@@ -32,7 +34,7 @@
             "url": "{{base_url}}/api/v1/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"first_name\": \"Chidi\",\n  \"last_name\": \"Eze\",\n  \"email\": \"chidi@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"confirm_password\": \"StrongPassword123!\"\n}"
+              "raw": "{\n  \"first_name\": \"Chidi\",\n  \"last_name\": \"Eze\",\n  \"email\": \"chidi@example.com\",\n  \"password\": \"{{user_password}}\",\n  \"confirm_password\": \"{{user_password}}\"\n}"
             }
           }
         },
@@ -64,7 +66,7 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{base_url}}/api/v1/auth/login",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"chidi@example.com\",\n  \"password\": \"StrongPassword123!\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"chidi@example.com\",\n  \"password\": \"{{user_password}}\"\n}" }
           }
         },
         {
@@ -302,7 +304,7 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{base_url}}/api/v1/admin/auth/login",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@paysplit.local\",\n  \"password\": \"ChangeMe123!\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@paysplit.local\",\n  \"password\": \"{{admin_password}}\"\n}" }
           }
         },
         {

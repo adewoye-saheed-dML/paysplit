@@ -11,7 +11,7 @@ from apps.payments.reconciliation import reconcile_with_provider
 from apps.splits.models import SplitExecution
 from apps.splits.services import activate_or_resume_rule, create_split_rule
 from apps.wallets.services import create_wallet
-from tests.conftest import auth_client, sign_paystack
+from tests.conftest import TEST_USER_PASSWORD, auth_client, sign_paystack
 
 
 @pytest.mark.django_db(transaction=True)
@@ -78,7 +78,7 @@ def test_over_allocation_and_history_survives_rule_deletion(verified_user, anon_
     assert r_conf.json()["error"]["code"] == "idempotency_conflict"
 
     # Account closure blocked while balance > 0 (FR-25)
-    assert client.delete("/api/v1/me", {"password": "StrongPassword123!"}, format="json").status_code == 409
+    assert client.delete("/api/v1/me", {"password": TEST_USER_PASSWORD}, format="json").status_code == 409
 
 
 @pytest.mark.django_db(transaction=True)
@@ -144,7 +144,7 @@ def test_data_export_masks_pii_and_zero_balance_account_closes(unverified_user):
     assert r_pref.json()["email_salary_received"] is False
 
     # Close account with zero balance succeeds (soft-close preserves record)
-    r_close = client.delete("/api/v1/me", {"password": "StrongPassword123!"}, format="json")
+    r_close = client.delete("/api/v1/me", {"password": TEST_USER_PASSWORD}, format="json")
     assert r_close.status_code == 200
     unverified_user.refresh_from_db()
     assert unverified_user.is_active is False

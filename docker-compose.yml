@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: paysplit
       POSTGRES_USER: paysplit
-      POSTGRES_PASSWORD: paysplit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paysplit}
     ports:
       - "5432:5432"
     volumes:

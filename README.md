@@ -85,7 +85,7 @@ docker compose up -d
 ### 2. Migrate, create an admin, and run
 ```bash
 python manage.py migrate
-python manage.py create_admin --email admin@paysplit.local --password ChangeMe123!
+python manage.py create_admin --email admin@paysplit.local --password "<ADMIN_PASSWORD>"
 python manage.py runserver
 ```
 

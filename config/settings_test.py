@@ -11,6 +11,7 @@ os.environ.setdefault("DOJAH_APP_ID", "test-app-id")
 os.environ.setdefault("DOJAH_SECRET_KEY", "test-dojah-secret")
 os.environ.setdefault("FIELD_ENCRYPTION_KEY", Fernet.generate_key().decode())
 os.environ.setdefault("CRON_SECRET", "test-cron-secret")
+os.environ["SENTRY_DSN"] = ""
 
 from config.settings import *  # noqa: F401, F403, E402
 import dj_database_url  # noqa: E402

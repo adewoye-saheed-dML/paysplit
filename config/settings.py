@@ -259,12 +259,22 @@ LOGGING = {
 SENTRY_DSN = config("SENTRY_DSN", default="")
 if SENTRY_DSN:
     import sentry_sdk
+    from sentry_sdk.consts import DEFAULT_OPTIONS
     from sentry_sdk.integrations.django import DjangoIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        traces_sample_rate=0.1,
-        send_default_pii=False,
-        environment=config("SENTRY_ENVIRONMENT", default="development"),
-    )
+    _sentry_kwargs = {
+        "dsn": SENTRY_DSN,
+        "integrations": [DjangoIntegration()],
+        "traces_sample_rate": 0.1,
+        "environment": config("SENTRY_ENVIRONMENT", default="development"),
+    }
+    if "data_collection" in DEFAULT_OPTIONS:
+        _sentry_kwargs["data_collection"] = {
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        }
+    else:
+        _sentry_kwargs["send_default_pii"] = False
+
+    sentry_sdk.init(**_sentry_kwargs)

@@ -8,7 +8,7 @@ from django.core import mail
 
 from apps.accounts.models import User
 from apps.wallets.services import create_wallet
-from tests.conftest import auth_client
+from tests.conftest import TEST_USER_PASSWORD, auth_client
 
 
 def _extract_token(body: str) -> str:
@@ -24,8 +24,8 @@ def test_register_verify_login_reset_and_logout(anon_client):
         "first_name": "Ngozi",
         "last_name": "Balogun",
         "email": "ngozi@example.com",
-        "password": "StrongPassword123!",
-        "confirm_password": "StrongPassword123!",
+        "password": TEST_USER_PASSWORD,
+        "confirm_password": TEST_USER_PASSWORD,
     }
     r1 = anon_client.post("/api/v1/auth/register", payload, format="json")
     assert r1.status_code == 201
@@ -39,7 +39,7 @@ def test_register_verify_login_reset_and_logout(anon_client):
 
     # Cannot login before email verification
     r_unver = anon_client.post(
-        "/api/v1/auth/login", {"email": "ngozi@example.com", "password": "StrongPassword123!"}, format="json"
+        "/api/v1/auth/login", {"email": "ngozi@example.com", "password": TEST_USER_PASSWORD}, format="json"
     )
     assert r_unver.status_code == 403
     assert r_unver.json()["error"]["code"] == "email_not_verified"
@@ -54,7 +54,7 @@ def test_register_verify_login_reset_and_logout(anon_client):
 
     # Login succeeds & sends new-login alert email
     r_login = anon_client.post(
-        "/api/v1/auth/login", {"email": "ngozi@example.com", "password": "StrongPassword123!"}, format="json"
+        "/api/v1/auth/login", {"email": "ngozi@example.com", "password": TEST_USER_PASSWORD}, format="json"
     )
     assert r_login.status_code == 200
     access, refresh = r_login.json()["access"], r_login.json()["refresh"]

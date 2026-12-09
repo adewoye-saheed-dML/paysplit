@@ -1,6 +1,8 @@
 import hashlib
 import hmac
 import json
+import os
+import secrets
 
 import pytest
 from django.conf import settings
@@ -13,6 +15,9 @@ from apps.core.crypto import encrypt
 from apps.kyc.models import KycStatus, KycVerification
 from apps.ledger.services import get_or_create_salary_ledger_account
 from apps.payments.models import SalaryAccount
+
+TEST_USER_PASSWORD = os.environ.setdefault("TEST_USER_PASSWORD", f"Test-{secrets.token_urlsafe(12)}Aa1!")
+TEST_ADMIN_PASSWORD = os.environ.setdefault("TEST_ADMIN_PASSWORD", f"Admin-{secrets.token_urlsafe(12)}Aa1!")
 
 
 def sign_paystack(payload: dict) -> tuple[bytes, str]:
@@ -37,7 +42,7 @@ def anon_client():
 def unverified_user(db):
     return User.objects.create_user(
         email="ada@example.com",
-        password="StrongPassword123!",
+        password=TEST_USER_PASSWORD,
         first_name="Ada",
         last_name="Okafor",
         country="NG",
@@ -50,7 +55,7 @@ def unverified_user(db):
 def verified_user(db):
     user = User.objects.create_user(
         email="chidi@example.com",
-        password="StrongPassword123!",
+        password=TEST_USER_PASSWORD,
         first_name="Chidi",
         last_name="Eze",
         country="NG",
@@ -89,7 +94,7 @@ def verified_user(db):
 def other_user(db):
     return User.objects.create_user(
         email="other@example.com",
-        password="StrongPassword123!",
+        password=TEST_USER_PASSWORD,
         first_name="Bola",
         last_name="Ade",
         country="NG",
@@ -102,7 +107,7 @@ def other_user(db):
 def admin_user(db):
     return User.objects.create_superuser(
         email="admin@paysplit.test",
-        password="AdminPassword123!",
+        password=TEST_ADMIN_PASSWORD,
         first_name="Ops",
         last_name="Admin",
     )
