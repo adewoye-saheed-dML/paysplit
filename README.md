@@ -121,7 +121,7 @@ paysplit/
 │   ├── audit/                 # Append-only immutable AuditLog
 │   └── adminpanel/            # Admin auth, platform stats, user/execution inspection, AdminPayinRun
 ├── templates/emails/          # 14 transactional email templates
-├── tests/                     # 21 pytest tests covering engine, ledger, KYC, splits, admin & edge cases
+├── tests/                     # 22 pytest tests covering engine, ledger, KYC, splits, admin & edge cases
 ├── docs/                      # architecture.png, TOOL_CHOICES.md, curl-examples.md
 ├── postman/                   # PaySplit.postman_collection.json
 ├── openapi.yaml               # Generated & validated OpenAPI 3.0.3 contract
@@ -401,6 +401,7 @@ See [`.env.example`](.env.example) and [`config/settings.py`](config/settings.py
 | `PAYSTACK_SECRET_KEY` | Payments | `sk_test_...` | Paystack test secret & webhook HMAC verification |
 | `PAYSTACK_BASE_URL` | No | `https://api.paystack.co` | Paystack API base URL (no trailing slash) |
 | `PAYSTACK_DVA_PREFERRED_BANK` | No | `test-bank` | Preferred DVA bank slug in test mode |
+| `PAYSTACK_STARTER_SANDBOX_FALLBACK` | No | `True` | Test-mode (`sk_test_` only) fallback when Paystack Starter Business restricts DVA/transfers |
 | `DOJAH_APP_ID` / `DOJAH_SECRET_KEY` | KYC | *(sandbox creds)* | Dojah App ID & Private Key (`test_sk_...`) |
 | `DOJAH_BASE_URL` | No | `https://sandbox.dojah.io` | Dojah API base URL |
 | `EMAIL_BACKEND` | No | `anymail.backends.brevo.EmailBackend` | Use `django.core.mail.backends.console.EmailBackend` locally without Brevo |
@@ -442,14 +443,14 @@ This repo includes a Render Blueprint ([`render.yaml`](render.yaml)) and build s
 
 ## Testing & CI Verification
 
-The automated test suite ([`tests/`](tests/)) runs **21 tests** covering financial invariants, edge cases, provider webhooks, and security boundaries:
+The automated test suite ([`tests/`](tests/)) runs **22 tests** covering financial invariants, edge cases, provider webhooks, and security boundaries:
 
 | Test Module | Count | Coverage |
 | --- | --- | --- |
 | [`tests/test_engine.py`](tests/test_engine.py) | 10 | Pure split engine: fixed + percentage composition, priority/tie-break ordering, floor rounding, insufficient-funds skipping, remainder preservation, randomized property checks |
 | [`tests/test_ledger.py`](tests/test_ledger.py) | 2 | Balanced journal enforcement, mixed-currency rejection, immutability, global debit/credit invariant |
 | [`tests/test_auth_and_kyc.py`](tests/test_auth_and_kyc.py) | 3 | Registration/verification/login/logout, Dojah KYC flow + auto DVA provisioning, cross-user isolation & customer/admin RBAC |
-| [`tests/test_splits_webhooks_transfers.py`](tests/test_splits_webhooks_transfers.py) | 2 | Signed Paystack webhooks, auto-split, outbound transfer settlement, idempotency, second credit in same cycle, manual `Run Now`, timeout reconciliation & failure release |
+| [`tests/test_splits_webhooks_transfers.py`](tests/test_splits_webhooks_transfers.py) | 3 | Signed Paystack webhooks, auto-split, outbound transfer settlement, idempotency, second credit in same cycle, manual `Run Now`, timeout reconciliation, failure release & Starter-sandbox fallback guard |
 | [`tests/test_dashboard_statements_admin.py`](tests/test_dashboard_statements_admin.py) | 1 | Admin pay-in runs, dashboard accuracy, PDF receipts, CSV/PDF statements, `/health/ready`, and cron tick |
 | [`tests/test_edge_cases.py`](tests/test_edge_cases.py) | 3 | Over-allocation & rule-deletion history preservation, idempotency conflict (`409`), provider reconciliation mismatch + admin resolve, PII-masked data export & zero-balance closure |
 

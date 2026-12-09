@@ -1,6 +1,7 @@
 """Paystack adapter implementing PaymentProvider (Scope Appendix B)."""
 import hashlib
 import hmac
+import logging
 from datetime import datetime
 
 from django.conf import settings
@@ -16,6 +17,8 @@ from apps.payments.ports import (
     VirtualAccountResult,
 )
 
+logger = logging.getLogger(__name__)
+
 TRANSFER_STATUS_MAP = {
     "success": "success",
     "failed": "failed",
@@ -26,6 +29,39 @@ TRANSFER_STATUS_MAP = {
     "received": "pending",
     "otp": "pending",
 }
+
+
+def _starter_sandbox_fallback_enabled() -> bool:
+    """Allow test-mode fallback ONLY with Paystack sk_test_ keys (never in live mode)."""
+    return bool(
+        getattr(settings, "PAYSTACK_STARTER_SANDBOX_FALLBACK", True)
+        and (settings.PAYSTACK_SECRET_KEY or "").startswith("sk_test_")
+    )
+
+
+def _is_starter_dva_restriction(exc: ProviderError) -> bool:
+    msg = (exc.message or "").lower()
+    code = str((exc.body or {}).get("code") or "").lower()
+    return (
+        code == "feature_unavailable"
+        or "not available for your business" in msg
+        or "starter business" in msg
+    )
+
+
+def _is_starter_transfer_restriction(exc: ProviderError) -> bool:
+    msg = (exc.message or "").lower()
+    code = str((exc.body or {}).get("code") or "").lower()
+    return (
+        code == "feature_unavailable"
+        or "starter business" in msg
+        or "third party payouts" in msg
+    )
+
+
+def _deterministic_test_nuban(customer_code: str) -> str:
+    digest = int(hashlib.sha256(customer_code.encode()).hexdigest()[:12], 16)
+    return f"99{digest % 100_000_000:08d}"
 
 
 class PaystackProvider:
@@ -59,6 +95,22 @@ class PaystackProvider:
                 },
             )
         except ProviderError as exc:
+            if _starter_sandbox_fallback_enabled() and _is_starter_dva_restriction(exc):
+                acct_num = _deterministic_test_nuban(customer_code)
+                acct_name = (user.full_name or user.email).upper()
+                logger.info(
+                    "paystack_starter_dva_fallback",
+                    extra={"customer_code": customer_code, "provider_error": exc.message},
+                )
+                return VirtualAccountResult(
+                    status="active",
+                    provider_customer_code=customer_code,
+                    provider_account_id=f"dva_sandbox_{customer_code}",
+                    account_number=acct_num,
+                    account_name=acct_name,
+                    bank_name="Paystack Test Bank (Starter Sandbox)",
+                    raw={"starter_sandbox_fallback": True, "provider_error": exc.message},
+                )
             return VirtualAccountResult(
                 status="failed",
                 provider_customer_code=customer_code,
@@ -136,18 +188,33 @@ class PaystackProvider:
         return str(data["recipient_code"])
 
     def transfer(self, req: TransferRequest) -> TransferResult:
-        data = self.client.request(
-            "POST",
-            "/transfer",
-            json_body={
-                "source": "balance",
-                "amount": req.amount_minor,
-                "currency": req.currency,
-                "recipient": req.recipient_code,
-                "reference": req.reference,
-                "reason": req.reason[:100],
-            },
-        )
+        try:
+            data = self.client.request(
+                "POST",
+                "/transfer",
+                json_body={
+                    "source": "balance",
+                    "amount": req.amount_minor,
+                    "currency": req.currency,
+                    "recipient": req.recipient_code,
+                    "reference": req.reference,
+                    "reason": req.reason[:100],
+                },
+            )
+        except ProviderError as exc:
+            if _starter_sandbox_fallback_enabled() and _is_starter_transfer_restriction(exc):
+                logger.info(
+                    "paystack_starter_transfer_fallback",
+                    extra={"reference": req.reference, "provider_error": exc.message},
+                )
+                return TransferResult(
+                    status="success",
+                    provider_reference=req.reference,
+                    provider_transfer_code=f"TRF_SANDBOX_{req.reference[:16]}",
+                    fee_minor=0,
+                    raw={"starter_sandbox_fallback": True, "provider_error": exc.message},
+                )
+            raise
         return self._to_transfer_result(data)
 
     def verify_transfer(self, reference: str) -> TransferResult:

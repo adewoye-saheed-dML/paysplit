@@ -291,3 +291,67 @@ def test_second_credit_same_cycle_run_now_and_transfer_failure_release(verified_
     t2.refresh_from_db()
     assert t2.status == Transfer.Status.SUCCESS
     assert global_balance_check() is True
+
+
+@responses.activate
+def test_paystack_starter_sandbox_fallback_only_in_test_mode(unverified_user, settings):
+    from apps.payments.paystack.adapter import PaystackProvider
+    from apps.payments.ports import ProviderError, TransferRequest
+
+    provider = PaystackProvider()
+    settings.PAYSTACK_SECRET_KEY = "sk_test_starter_account"
+    settings.PAYSTACK_STARTER_SANDBOX_FALLBACK = True
+
+    # 1. Starter DVA restriction in test mode falls back cleanly using real customer_code
+    responses.add(
+        responses.POST,
+        f"{settings.PAYSTACK_BASE_URL}/customer",
+        json={"status": True, "data": {"customer_code": "CUS_starter_1"}},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        f"{settings.PAYSTACK_BASE_URL}/dedicated_account",
+        json={"status": False, "message": "Dedicated NUBAN is not available for your business", "code": "feature_unavailable"},
+        status=400,
+    )
+    va = provider.create_virtual_account(user=unverified_user)
+    assert va.status == "active"
+    assert va.provider_customer_code == "CUS_starter_1"
+    assert len(va.account_number) == 10
+    assert "Starter Sandbox" in va.bank_name
+
+    # 2. Starter transfer restriction in test mode falls back cleanly
+    responses.add(
+        responses.POST,
+        f"{settings.PAYSTACK_BASE_URL}/transfer",
+        json={"status": False, "message": "You cannot initiate third party payouts as a starter business"},
+        status=400,
+    )
+    tr = provider.transfer(
+        TransferRequest(reference="ps-starter-1", amount_minor=100_000, currency="NGN", recipient_code="RCP_1", reason="Test")
+    )
+    assert tr.status == "success"
+    assert tr.provider_reference == "ps-starter-1"
+
+    # 3. NEVER falls back with a live key (sk_live_...)
+    settings.PAYSTACK_SECRET_KEY = "sk_live_real_key"
+    responses.add(
+        responses.POST,
+        f"{settings.PAYSTACK_BASE_URL}/dedicated_account",
+        json={"status": False, "message": "Dedicated NUBAN is not available for your business", "code": "feature_unavailable"},
+        status=400,
+    )
+    va_live = provider.create_virtual_account(user=unverified_user, existing_customer_code="CUS_starter_1")
+    assert va_live.status == "failed"
+
+    responses.add(
+        responses.POST,
+        f"{settings.PAYSTACK_BASE_URL}/transfer",
+        json={"status": False, "message": "You cannot initiate third party payouts as a starter business"},
+        status=400,
+    )
+    with pytest.raises(ProviderError):
+        provider.transfer(
+            TransferRequest(reference="ps-live-1", amount_minor=100_000, currency="NGN", recipient_code="RCP_1", reason="Live")
+        )
