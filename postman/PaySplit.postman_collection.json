@@ -1,51 +1,280 @@
 {
   "info": {
+    "_postman_id": "a7f3c8e2-4b91-4d5e-9c12-8e4f6a1b2c3d",
     "name": "PaySplit Backend API",
-    "description": "End-to-end Postman collection for the PaySplit Django + Paystack backend API.",
+    "description": "End-to-end Postman collection with automatic Pass/Fail assertions and variable chaining for the PaySplit Django + Paystack + Dojah backend API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" },
-    { "key": "access_token", "value": "" },
-    { "key": "admin_token", "value": "" },
-    { "key": "wallet_id", "value": "" },
-    { "key": "beneficiary_id", "value": "" },
-    { "key": "rule_id", "value": "" },
-    { "key": "user_id", "value": "" },
-    { "key": "user_password", "value": "" },
-    { "key": "admin_password", "value": "" }
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "user_email",
+      "value": "chidi@example.com",
+      "type": "string"
+    },
+    {
+      "key": "user_first_name",
+      "value": "Chidi",
+      "type": "string"
+    },
+    {
+      "key": "user_last_name",
+      "value": "Eze",
+      "type": "string"
+    },
+    {
+      "key": "user_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "verify_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bvn_number",
+      "value": "22222222222",
+      "type": "string"
+    },
+    {
+      "key": "selfie_b64",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@paysplit.local",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "beneficiary_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rule_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payin_run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payin_checkout_url",
+      "value": "",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "Health",
+      "name": "1. Health",
       "item": [
-        { "name": "Liveness", "request": { "method": "GET", "url": "{{base_url}}/health/live" } },
-        { "name": "Readiness (DB + Ledger)", "request": { "method": "GET", "url": "{{base_url}}/health/ready" } }
+        {
+          "name": "Liveness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('API is live', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('ok');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Readiness (DB + Ledger)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Database and double-entry ledger are healthy', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('ok');",
+                  "  pm.expect(j.checks.database).to.eql('ok');",
+                  "  pm.expect(j.checks.ledger_balanced).to.eql('ok');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health/ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "header": []
+          },
+          "response": []
+        }
       ]
     },
     {
-      "name": "Auth & Profile",
+      "name": "2. Auth & Profile",
       "item": [
         {
           "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Response confirms registration message', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('message');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"first_name\": \"Chidi\",\n  \"last_name\": \"Eze\",\n  \"email\": \"chidi@example.com\",\n  \"password\": \"{{user_password}}\",\n  \"confirm_password\": \"{{user_password}}\"\n}"
+              "raw": "{\n  \"first_name\": \"{{user_first_name}}\",\n  \"last_name\": \"{{user_last_name}}\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\",\n  \"confirm_password\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "Verify Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('User email is marked verified', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.user.email_verified).to.eql(true);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/auth/verify-email",
-            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<TOKEN_FROM_EMAIL>\"\n}" }
-          }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/verify-email",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verify_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Login (saves access_token)",
@@ -55,101 +284,492 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const j = pm.response.json();",
-                  "if (j.access) pm.collectionVariables.set('access_token', j.access);",
-                  "if (j.user && j.user.id) pm.collectionVariables.set('user_id', j.user.id);"
-                ]
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returned JWT access & refresh tokens', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.access).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.refresh).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('access_token', j.access);",
+                  "  if (j.user && j.user.id) pm.collectionVariables.set('user_id', j.user.id);",
+                  "});"
+                ],
+                "packages": {}
               }
             }
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/auth/login",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"chidi@example.com\",\n  \"password\": \"{{user_password}}\"\n}" }
-          }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Set Country & Phone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Country is NG and phone normalized to E.164', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.country).to.eql('NG');",
+                  "  pm.expect(j.phone).to.include('+234');",
+                  "  pm.expect(j.profile_complete).to.eql(true);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/me/profile",
-            "body": { "mode": "raw", "raw": "{\n  \"country\": \"NG\",\n  \"phone\": \"08012345678\"\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/me/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"country\": \"NG\",\n  \"phone\": \"08012345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Set Expected Salary Day",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected salary day saved and next date calculated', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.expected_salary_day).to.eql(25);",
+                  "  pm.expect(j.next_expected_salary_date).to.be.a('string');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/me/salary-date",
-            "body": { "mode": "raw", "raw": "{\n  \"expected_salary_day\": 25\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/me/salary-date",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "salary-date"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expected_salary_day\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Onboarding Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Email and profile marked complete', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.email_verified).to.eql(true);",
+                  "  pm.expect(j.profile_complete).to.eql(true);",
+                  "  pm.expect(j).to.have.property('kyc_status');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/me/onboarding"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/me/onboarding",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "onboarding"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tiered Transaction Limits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns tier and minor-unit limits', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(['verified', 'unverified']).to.include(j.tier);",
+                  "  pm.expect(j.per_transfer_minor).to.be.a('number');",
+                  "  pm.expect(j.daily_outflow_minor).to.be.a('number');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/me/limits",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "limits"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "KYC & Salary Account",
+      "name": "3. KYC & Salary Account",
       "item": [
         {
-          "name": "Get KYC Status",
+          "name": "Get Regional KYC Config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Nigeria Dojah KYC config returned', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.supported).to.eql(true);",
+                  "  pm.expect(j.provider).to.eql('dojah');",
+                  "  pm.expect(j.identity_options).to.include('BVN');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/kyc"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kyc/config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kyc",
+                "config"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get KYC Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns normalized KYC status', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('status');",
+                  "  pm.expect(j).to.have.property('identity_status');",
+                  "  pm.expect(j).to.have.property('liveness_status');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kyc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kyc"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Submit Identity (BVN/NIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Identity stage passed & ID masked', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.identity_status).to.eql('passed');",
+                  "  pm.expect(j.id_number_masked).to.include('******');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/kyc/identity",
-            "body": { "mode": "raw", "raw": "{\n  \"id_type\": \"BVN\",\n  \"id_number\": \"22222222222\"\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/kyc/identity",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kyc",
+                "identity"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_type\": \"BVN\",\n  \"id_number\": \"{{bvn_number}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Submit Liveness Selfie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('KYC approved or pending review', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(['approved', 'pending_review']).to.include(j.status);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/kyc/liveness",
-            "body": { "mode": "raw", "raw": "{\n  \"selfie_image\": \"<BASE64_SELFIE>\"\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/kyc/liveness",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kyc",
+                "liveness"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selfie_image\": \"{{selfie_b64}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Get Dedicated Salary Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns salary account payload', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('status');",
+                  "  pm.expect(j).to.have.property('balance_minor');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/salary-account"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/salary-account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "salary-account"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "Wallets, Beneficiaries & Split Rules",
+      "name": "4. Wallets, Beneficiaries & Split Rules",
       "item": [
         {
           "name": "Create Wallet",
@@ -158,27 +778,93 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('wallet_id', j.id);"]
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Wallet created with zero starting balance', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.id).to.be.a('string');",
+                  "  pm.expect(j.balance_minor).to.eql(0);",
+                  "  pm.collectionVariables.set('wallet_id', j.id);",
+                  "});"
+                ],
+                "packages": {}
               }
             }
           ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/wallets",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Savings\",\n  \"category\": \"savings\",\n  \"target_amount_minor\": 50000000\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Savings\",\n  \"category\": \"savings\",\n  \"target_amount_minor\": 50000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "List Banks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Paystack bank directory returned non-empty list', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array').and.not.empty;",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/banks"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/banks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "banks"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Create Beneficiary",
@@ -187,22 +873,53 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('beneficiary_id', j.id);"]
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Beneficiary created & account number masked', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.id).to.be.a('string');",
+                  "  pm.expect(j.account_number_masked).to.include('******');",
+                  "  pm.collectionVariables.set('beneficiary_id', j.id);",
+                  "});"
+                ],
+                "packages": {}
               }
             }
           ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/beneficiaries",
+            "url": {
+              "raw": "{{base_url}}/api/v1/beneficiaries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beneficiaries"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mother\",\n  \"category\": \"family\",\n  \"bank_code\": \"058\",\n  \"account_number\": \"0123456789\",\n  \"narration\": \"Monthly upkeep\"\n}"
+              "raw": "{\n  \"name\": \"Mother\",\n  \"category\": \"family\",\n  \"bank_code\": \"058\",\n  \"account_number\": \"0123456789\",\n  \"narration\": \"Monthly upkeep\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "Create Split Rule (Wallet)",
@@ -211,83 +928,488 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('rule_id', j.id);"]
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Draft split rule created for wallet', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.id).to.be.a('string');",
+                  "  pm.expect(j.status).to.eql('draft');",
+                  "  pm.collectionVariables.set('rule_id', j.id);",
+                  "});"
+                ],
+                "packages": {}
               }
             }
           ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "url": "{{base_url}}/api/v1/split-rules",
+            "url": {
+              "raw": "{{base_url}}/api/v1/split-rules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "split-rules"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Save 200k\",\n  \"destination_type\": \"wallet\",\n  \"destination_id\": \"{{wallet_id}}\",\n  \"method\": \"fixed\",\n  \"fixed_amount_minor\": 20000000,\n  \"priority\": 1\n}"
+              "raw": "{\n  \"name\": \"Save 200k\",\n  \"destination_type\": \"wallet\",\n  \"destination_id\": \"{{wallet_id}}\",\n  \"method\": \"fixed\",\n  \"fixed_amount_minor\": 20000000,\n  \"priority\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
+          },
+          "response": []
         },
         {
-          "name": "Activate Split Rule",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/split-rules/{{rule_id}}/activate"
-          }
-        },
-        {
-          "name": "Manual Run Now",
+          "name": "Activate Split Rule (requires approved KYC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK (403 means KYC not yet approved)', () => pm.response.to.have.status(200));",
+                  "pm.test('Split rule is now active', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('active');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{access_token}}" },
-              { "key": "Idempotency-Key", "value": "run-{{$guid}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
             ],
-            "url": "{{base_url}}/api/v1/splits/run-now"
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/split-rules/{{rule_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "split-rules",
+                "{{rule_id}}",
+                "activate"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Next Expected Split Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns expected schedule info', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.label).to.eql('expected');",
+                  "  pm.expect(['received', 'awaited']).to.include(j.salary_status);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/splits/next",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "splits",
+                "next"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Split Executions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated execution list', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.results).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/splits/executions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "splits",
+                "executions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Preview Split (run after salary pay-in)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK (409 if no unallocated salary yet)', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns planned allocations array', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.allocations).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/splits/preview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "splits",
+                "preview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Manual Run Now (run after salary pay-in)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created (409 if no unallocated salary)', () => pm.response.to.have.status(201));",
+                  "pm.test('Manual split execution recorded', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.id).to.be.a('string');",
+                  "  pm.expect(['successful', 'partially_completed', 'pending']).to.include(j.status);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "run-{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/splits/run-now",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "splits",
+                "run-now"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "Dashboard, History & Statements",
+      "name": "5. Dashboard, History, Notifications & Statements",
       "item": [
         {
           "name": "Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Dashboard returns balances & wallets', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('salary_account');",
+                  "  pm.expect(j.remaining_salary_minor).to.be.a('number');",
+                  "  pm.expect(j.wallets).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/dashboard"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Transaction History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated transaction results', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.results).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/transactions"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated notifications', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.results).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Download CSV Statement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is text/csv', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/statements?format=csv"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/statements?format=csv",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "statements"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Download PDF Statement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is application/pdf', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "  pm.expect(pm.response.text().slice(0, 4)).to.eql('%PDF');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
-            "url": "{{base_url}}/api/v1/statements?format=pdf"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/statements?format=pdf",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "statements"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "pdf"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "Admin Portal",
+      "name": "6. Admin Portal",
       "item": [
         {
           "name": "Admin Login (saves admin_token)",
@@ -296,45 +1418,241 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["const j = pm.response.json(); if (j.access) pm.collectionVariables.set('admin_token', j.access);"]
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returned admin JWT access token', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.access).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('admin_token', j.access);",
+                  "});"
+                ],
+                "packages": {}
               }
             }
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/admin/auth/login",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@paysplit.local\",\n  \"password\": \"{{admin_password}}\"\n}" }
-          }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
           "name": "Admin Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns platform user & salary counts', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.total_registered_users).to.be.a('number');",
+                  "  pm.expect(j.total_confirmed_salary_minor).to.be.a('number');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
-            "url": "{{base_url}}/api/v1/admin/stats"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "stats"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Admin List Eligible Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated eligible users', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.results).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
-            "url": "{{base_url}}/api/v1/admin/users?payin_eligible=true"
-          }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users?payin_eligible=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "payin_eligible",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
         },
         {
-          "name": "Admin Initiate Salary Pay-in",
+          "name": "Admin Initiate Salary Pay-in (requires verified user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Paystack checkout URL returned & saved', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('awaiting_payment');",
+                  "  pm.expect(j.checkout_url).to.be.a('string').and.include('http');",
+                  "  pm.collectionVariables.set('payin_run_id', j.id);",
+                  "  pm.collectionVariables.set('payin_checkout_url', j.checkout_url);",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Idempotency-Key", "value": "adm-{{$guid}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "adm-{{$guid}}"
+              }
             ],
-            "url": "{{base_url}}/api/v1/admin/payin-runs",
-            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"amount_minor\": 60000000\n}" }
-          }
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/payin-runs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payin-runs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"amount_minor\": 60000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Audit Logs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated immutable audit logs', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.results).to.be.an('array');",
+                  "});"
+                ],
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/audit-logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "audit-logs"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

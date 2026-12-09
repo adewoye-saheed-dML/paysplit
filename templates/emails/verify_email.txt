@@ -4,6 +4,9 @@ Welcome to PaySplit! Please verify your email address by opening the link below:
 
 {{ frontend_url }}/verify-email?token={{ token }}
 
+If you are verifying directly via the API (`POST /api/v1/auth/verify-email`), use this token:
+{{ token }}
+
 This link expires in {{ ttl_hours }} hours. If you did not create a PaySplit account, you can ignore this email.
 
 — PaySplit
