@@ -122,7 +122,7 @@ paysplit/
 │   └── adminpanel/            # Admin auth, platform stats, user/execution inspection, AdminPayinRun
 ├── templates/emails/          # 14 transactional email templates
 ├── tests/                     # 22 pytest tests covering engine, ledger, KYC, splits, admin & edge cases
-├── docs/                      # architecture.png, TOOL_CHOICES.md, curl-examples.md
+├── docs/                      # architecture.png, tools-ecosystem.png, TOOL_CHOICES.md, curl-examples.md
 ├── postman/                   # PaySplit.postman_collection.json
 ├── openapi.yaml               # Generated & validated OpenAPI 3.0.3 contract
 ├── render.yaml / build.sh     # Render free-tier Blueprint & build pipeline
@@ -337,6 +337,8 @@ paysplit/
 ## Tech Stack & Tool Choices
 
 For full trade-offs and alternatives considered, see [`docs/TOOL_CHOICES.md`](docs/TOOL_CHOICES.md).
+
+![How All PaySplit Tools Connect Together — 100% Free-Tier Real Sandbox Ecosystem](docs/tools-ecosystem.png)
 
 | Layer | Choice | Why |
 | --- | --- | --- |
