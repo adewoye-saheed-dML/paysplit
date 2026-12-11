@@ -18,7 +18,7 @@ Salaried users register and verify their email, complete regional KYC (BVN/NIN +
 | **Postman Collection** | [`postman/PaySplit.postman_collection.json`](postman/PaySplit.postman_collection.json) |
 | **cURL Walkthrough** | [`docs/curl-examples.md`](docs/curl-examples.md) |
 | **Tool & Architecture Writeup** | [`docs/TOOL_CHOICES.md`](docs/TOOL_CHOICES.md) |
-| **Demo Video (3–5 min)** | [`https://youtu.be/NwOZuO-jHx4`](https://youtu.be/NwOZuO-jHx4) |
+| **Demo Video (3–5 min)** | [`https://youtu.be/-yjTVGZ_KD8`](https://youtu.be/-yjTVGZ_KD8) |
 
 ---
 
